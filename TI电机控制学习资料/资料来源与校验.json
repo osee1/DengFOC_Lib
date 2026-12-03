@@ -1,0 +1,322 @@
+{
+  "schema_version": 1,
+  "verified_on": "2026-12-03",
+  "timezone": "Asia/Shanghai",
+  "description_zh": "TI 官方资料来源和离线下载清单。校验值针对原始第三方文件；中文 README 为整理者编写。",
+  "scope_zh": "6 份官方 PDF 和 11 个公开源码/配置/许可文件；完整 SDK、视频和社区正文未下载。",
+  "source_repository": {
+    "url": "https://github.com/TexasInstruments/c2000ware-core-sdk",
+    "tag": "REL_C2000Ware_v26.02.00.00.LTS",
+    "commit": "699b8c6aa190cf7430a36bdcf7f5b1ea2e928063"
+  },
+  "documents": [
+    {
+      "document_id": "SPRABQ2",
+      "relative_path": "01_官方文档/SPRABQ2_Sensored_FOC_PMSM.pdf",
+      "bytes": 1783572,
+      "pages": 35,
+      "sha256": "f68fb885e072439dd10d9917fd70700ea962166ebc4336cc19eae40cd9000479",
+      "title": "Sensored Field Oriented Control of 3-Phase Permanent Magnet Synchronous Motors",
+      "revision": "SPRABQ2",
+      "document_revision_date": "2013-07",
+      "resolved_url": "https://www.ti.com/lit/an/sprabq2/sprabq2.pdf",
+      "topic_zh": "有感 FOC 基础",
+      "source_url": "https://www.ti.com/lit/pdf/sprabq2",
+      "downloaded": true
+    },
+    {
+      "document_id": "SPRABQ3",
+      "relative_path": "01_官方文档/SPRABQ3_Sensorless_FOC_PMSM.pdf",
+      "bytes": 1920748,
+      "pages": 43,
+      "sha256": "88179968db4a2fba7b96433f687c2cf39c368efded893adfe0fbfeddf15b7d3f",
+      "title": "Sensorless Field Oriented Control of 3-Phase Permanent Magnet Synchronous Motors",
+      "revision": "SPRABQ3",
+      "document_revision_date": "2013-07",
+      "resolved_url": "https://www.ti.com/lit/an/sprabq3/sprabq3.pdf",
+      "topic_zh": "无感 FOC，SMO",
+      "source_url": "https://www.ti.com/lit/pdf/sprabq3",
+      "downloaded": true
+    },
+    {
+      "document_id": "SPRUHJ1",
+      "relative_path": "01_官方文档/SPRUHJ1_InstaSPIN_FOC_MOTION_Users_Guide.pdf",
+      "bytes": 30367822,
+      "pages": 591,
+      "sha256": "b82c335aa424047c48c3120ba5aee44d62a5bbec0eec737420c31c44eb34ca2c",
+      "title": "InstaSPIN-FOC and InstaSPIN-MOTION User’s Guide",
+      "revision": "SPRUHJ1I",
+      "document_revision_date": "2021-10",
+      "resolved_url": "https://www.ti.com/lit/ug/spruhj1i/spruhj1i.pdf",
+      "topic_zh": "InstaSPIN、FAST、参数及采样",
+      "source_url": "https://www.ti.com/lit/pdf/spruhj1",
+      "downloaded": true
+    },
+    {
+      "document_id": "SPRUI46",
+      "relative_path": "01_官方文档/SPRUI46_C2000Ware_Getting_Started.pdf",
+      "bytes": 31111,
+      "pages": 5,
+      "sha256": "9f7f4a32dec496ac9955fa6590d28f0a6c6d4e326b825f33e4be6662961d205a",
+      "title": "C2000Ware Quick Start Guide",
+      "revision": "SPRUI46D",
+      "document_revision_date": "2019-12",
+      "resolved_url": "https://www.ti.com/lit/ml/sprui46d/sprui46d.pdf",
+      "topic_zh": "C2000Ware 入门",
+      "source_url": "https://www.ti.com/lit/pdf/sprui46",
+      "downloaded": true
+    },
+    {
+      "document_id": "SPRUIO7",
+      "relative_path": "01_官方文档/SPRUIO7_MotorControl_SDK_Getting_Started.pdf",
+      "bytes": 553760,
+      "pages": 6,
+      "sha256": "c523004cac48226fdf33a29d6639e284078b0abd283ee48ece12ab8dc3e4b09a",
+      "title": "C2000Ware MotorControl SDK — Getting Started Guide",
+      "revision": "SPRUIO7A",
+      "document_revision_date": "2022-10",
+      "resolved_url": "https://www.ti.com/lit/ug/spruio7a/spruio7a.pdf",
+      "topic_zh": "MotorControl SDK 入门",
+      "source_url": "https://www.ti.com/lit/pdf/spruio7",
+      "downloaded": true
+    },
+    {
+      "document_id": "SPRUJ26",
+      "relative_path": "01_官方文档/SPRUJ26_Universal_Motor_Control_Lab.pdf",
+      "bytes": 12865664,
+      "pages": 121,
+      "sha256": "607396a082356995ff71765fd2a524ced8c48b3c17ac7efb4d8763411ba68ce8",
+      "title": "Motor Control SDK Universal Project and Lab",
+      "revision": "SPRUJ26A",
+      "document_revision_date": "2024-04",
+      "resolved_url": "https://www.ti.com/lit/ug/spruj26a/spruj26a.pdf",
+      "topic_zh": "Universal Lab、FOC、无感控制与分阶段实验",
+      "source_url": "https://www.ti.com/lit/pdf/spruj26",
+      "downloaded": true
+    }
+  ],
+  "source_files": [
+    {
+      "relative_path": "02_源码参考/c2000ware-core-sdk/LICENSE.md",
+      "source_url": "https://raw.githubusercontent.com/TexasInstruments/c2000ware-core-sdk/699b8c6aa190cf7430a36bdcf7f5b1ea2e928063/LICENSE.md",
+      "resolved_url": "https://api.github.com/repos/TexasInstruments/c2000ware-core-sdk/contents/LICENSE.md?ref=699b8c6aa190cf7430a36bdcf7f5b1ea2e928063",
+      "sha256": "aeab8ae09eb19de61abc74caca31b6c461bbb82bc20c8973f969b1eafa0e15bb",
+      "git_blob_sha": "ea67a14cf4f5b62eec5af86cb2a62b2b2e252e9d",
+      "bytes": 60,
+      "commit": "699b8c6aa190cf7430a36bdcf7f5b1ea2e928063",
+      "downloaded": true,
+      "license_note": "See original file and docs/manifest.html"
+    },
+    {
+      "relative_path": "02_源码参考/c2000ware-core-sdk/docs/manifest.html",
+      "source_url": "https://raw.githubusercontent.com/TexasInstruments/c2000ware-core-sdk/699b8c6aa190cf7430a36bdcf7f5b1ea2e928063/docs/manifest.html",
+      "resolved_url": "https://api.github.com/repos/TexasInstruments/c2000ware-core-sdk/contents/docs/manifest.html?ref=699b8c6aa190cf7430a36bdcf7f5b1ea2e928063",
+      "sha256": "1bf1fdd1ab5c3e044ca2a56ea6d1aeb84e61463005600621e89f9d8c4b4745cd",
+      "git_blob_sha": "9f9ae8c78e2f9bd9ad9776ffa7d090aaf257e029",
+      "bytes": 74698,
+      "commit": "699b8c6aa190cf7430a36bdcf7f5b1ea2e928063",
+      "downloaded": true,
+      "license_note": "See original file and docs/manifest.html"
+    },
+    {
+      "relative_path": "02_源码参考/c2000ware-core-sdk/driverlib/f28004x/examples/adc/adc_ex2_soc_epwm.c",
+      "source_url": "https://raw.githubusercontent.com/TexasInstruments/c2000ware-core-sdk/699b8c6aa190cf7430a36bdcf7f5b1ea2e928063/driverlib/f28004x/examples/adc/adc_ex2_soc_epwm.c",
+      "resolved_url": "https://api.github.com/repos/TexasInstruments/c2000ware-core-sdk/contents/driverlib/f28004x/examples/adc/adc_ex2_soc_epwm.c?ref=699b8c6aa190cf7430a36bdcf7f5b1ea2e928063",
+      "sha256": "736c7ebf384eab026b1a071c16ed04606f39265c6d473380c9a4fc91ff51579e",
+      "git_blob_sha": "1ebc55d09ae4926308974a9076b9233d81ac6424",
+      "bytes": 6838,
+      "commit": "699b8c6aa190cf7430a36bdcf7f5b1ea2e928063",
+      "downloaded": true,
+      "license_note": "BSD-3-Clause; see original file header"
+    },
+    {
+      "relative_path": "02_源码参考/c2000ware-core-sdk/driverlib/f28004x/examples/adc/adc_ex2_soc_epwm.syscfg",
+      "source_url": "https://raw.githubusercontent.com/TexasInstruments/c2000ware-core-sdk/699b8c6aa190cf7430a36bdcf7f5b1ea2e928063/driverlib/f28004x/examples/adc/adc_ex2_soc_epwm.syscfg",
+      "resolved_url": "https://api.github.com/repos/TexasInstruments/c2000ware-core-sdk/contents/driverlib/f28004x/examples/adc/adc_ex2_soc_epwm.syscfg?ref=699b8c6aa190cf7430a36bdcf7f5b1ea2e928063",
+      "sha256": "f915231261e964d47d864721f54fe503296278b058e05dc468f6b91d23c71ddc",
+      "git_blob_sha": "085889fa72bd31d199d580043bba1c7d8141b7d4",
+      "bytes": 1283,
+      "commit": "699b8c6aa190cf7430a36bdcf7f5b1ea2e928063",
+      "downloaded": true,
+      "license_note": "See original file and docs/manifest.html"
+    },
+    {
+      "relative_path": "02_源码参考/c2000ware-core-sdk/driverlib/f28004x/examples/adc/CCS/adc_ex2_soc_epwm.projectspec",
+      "source_url": "https://raw.githubusercontent.com/TexasInstruments/c2000ware-core-sdk/699b8c6aa190cf7430a36bdcf7f5b1ea2e928063/driverlib/f28004x/examples/adc/CCS/adc_ex2_soc_epwm.projectspec",
+      "resolved_url": "https://api.github.com/repos/TexasInstruments/c2000ware-core-sdk/contents/driverlib/f28004x/examples/adc/CCS/adc_ex2_soc_epwm.projectspec?ref=699b8c6aa190cf7430a36bdcf7f5b1ea2e928063",
+      "sha256": "5e0f01d601d19ce51c2cf53d3703ff6f2a4605aa969a741c44f0cf5fbe65636f",
+      "git_blob_sha": "b3bc73b07b433043c557524569cd9ba4a3ac132e",
+      "bytes": 5727,
+      "commit": "699b8c6aa190cf7430a36bdcf7f5b1ea2e928063",
+      "downloaded": true,
+      "license_note": "See original file and docs/manifest.html"
+    },
+    {
+      "relative_path": "02_源码参考/c2000ware-core-sdk/driverlib/f28004x/examples/epwm/epwm_ex2_updown_aq.c",
+      "source_url": "https://raw.githubusercontent.com/TexasInstruments/c2000ware-core-sdk/699b8c6aa190cf7430a36bdcf7f5b1ea2e928063/driverlib/f28004x/examples/epwm/epwm_ex2_updown_aq.c",
+      "resolved_url": "https://api.github.com/repos/TexasInstruments/c2000ware-core-sdk/contents/driverlib/f28004x/examples/epwm/epwm_ex2_updown_aq.c?ref=699b8c6aa190cf7430a36bdcf7f5b1ea2e928063",
+      "sha256": "2263ac845a7348249a2503119c714c1b1acf7c2f7fa830d34e73211477b6dbc1",
+      "git_blob_sha": "4ea3bdefb23a6cc8966b59334688071a0f649da5",
+      "bytes": 12167,
+      "commit": "699b8c6aa190cf7430a36bdcf7f5b1ea2e928063",
+      "downloaded": true,
+      "license_note": "BSD-3-Clause; see original file header"
+    },
+    {
+      "relative_path": "02_源码参考/c2000ware-core-sdk/driverlib/f28004x/examples/epwm/epwm_ex2_updown_aq.syscfg",
+      "source_url": "https://raw.githubusercontent.com/TexasInstruments/c2000ware-core-sdk/699b8c6aa190cf7430a36bdcf7f5b1ea2e928063/driverlib/f28004x/examples/epwm/epwm_ex2_updown_aq.syscfg",
+      "resolved_url": "https://api.github.com/repos/TexasInstruments/c2000ware-core-sdk/contents/driverlib/f28004x/examples/epwm/epwm_ex2_updown_aq.syscfg?ref=699b8c6aa190cf7430a36bdcf7f5b1ea2e928063",
+      "sha256": "491624e7ea4a1632a3744b154248d2e30c75eaa647ad5c4f59a1ca20040b7e6b",
+      "git_blob_sha": "306495c41f692a5841404e40c1c22a20d01a835d",
+      "bytes": 4622,
+      "commit": "699b8c6aa190cf7430a36bdcf7f5b1ea2e928063",
+      "downloaded": true,
+      "license_note": "See original file and docs/manifest.html"
+    },
+    {
+      "relative_path": "02_源码参考/c2000ware-core-sdk/driverlib/f28004x/examples/epwm/CCS/epwm_ex2_updown_aq.projectspec",
+      "source_url": "https://raw.githubusercontent.com/TexasInstruments/c2000ware-core-sdk/699b8c6aa190cf7430a36bdcf7f5b1ea2e928063/driverlib/f28004x/examples/epwm/CCS/epwm_ex2_updown_aq.projectspec",
+      "resolved_url": "https://api.github.com/repos/TexasInstruments/c2000ware-core-sdk/contents/driverlib/f28004x/examples/epwm/CCS/epwm_ex2_updown_aq.projectspec?ref=699b8c6aa190cf7430a36bdcf7f5b1ea2e928063",
+      "sha256": "7def3324b4f9fabfda3c0a349a4fc81f194c836b779e69042e5d28254660777e",
+      "git_blob_sha": "d71b0705d700c0b0b913bd34d5cf476f0d7634e4",
+      "bytes": 5733,
+      "commit": "699b8c6aa190cf7430a36bdcf7f5b1ea2e928063",
+      "downloaded": true,
+      "license_note": "See original file and docs/manifest.html"
+    },
+    {
+      "relative_path": "02_源码参考/c2000ware-core-sdk/libraries/control/DCL/c28/include/DCL.h",
+      "source_url": "https://raw.githubusercontent.com/TexasInstruments/c2000ware-core-sdk/699b8c6aa190cf7430a36bdcf7f5b1ea2e928063/libraries/control/DCL/c28/include/DCL.h",
+      "resolved_url": "https://api.github.com/repos/TexasInstruments/c2000ware-core-sdk/contents/libraries/control/DCL/c28/include/DCL.h?ref=699b8c6aa190cf7430a36bdcf7f5b1ea2e928063",
+      "sha256": "77c28c1d858954c053635a02803729d84dfc38589ca470ded5bf93cd0afef8ee",
+      "git_blob_sha": "03cd453609948369b34fe25d4ab9152557ceee4e",
+      "bytes": 15614,
+      "commit": "699b8c6aa190cf7430a36bdcf7f5b1ea2e928063",
+      "downloaded": true,
+      "license_note": "TI Limited License: use restricted to TI Devices; see original file header"
+    },
+    {
+      "relative_path": "02_源码参考/c2000ware-core-sdk/libraries/control/DCL/c28/include/DCLC28.h",
+      "source_url": "https://raw.githubusercontent.com/TexasInstruments/c2000ware-core-sdk/699b8c6aa190cf7430a36bdcf7f5b1ea2e928063/libraries/control/DCL/c28/include/DCLC28.h",
+      "resolved_url": "https://api.github.com/repos/TexasInstruments/c2000ware-core-sdk/contents/libraries/control/DCL/c28/include/DCLC28.h?ref=699b8c6aa190cf7430a36bdcf7f5b1ea2e928063",
+      "sha256": "02a49be7c4b2f7aa540ae61dfd107ecb3b18ea2499a76c69b985ab051b97b931",
+      "git_blob_sha": "d2a6a9e3e9a642b5ca3555507a0d8c3a0ef66ea9",
+      "bytes": 9151,
+      "commit": "699b8c6aa190cf7430a36bdcf7f5b1ea2e928063",
+      "downloaded": true,
+      "license_note": "TI Limited License: use restricted to TI Devices; see original file header"
+    },
+    {
+      "relative_path": "02_源码参考/c2000ware-core-sdk/libraries/control/DCL/c28/include/DCLF32.h",
+      "source_url": "https://raw.githubusercontent.com/TexasInstruments/c2000ware-core-sdk/699b8c6aa190cf7430a36bdcf7f5b1ea2e928063/libraries/control/DCL/c28/include/DCLF32.h",
+      "resolved_url": "https://api.github.com/repos/TexasInstruments/c2000ware-core-sdk/contents/libraries/control/DCL/c28/include/DCLF32.h?ref=699b8c6aa190cf7430a36bdcf7f5b1ea2e928063",
+      "sha256": "6f4de4d5b2abf7c437f31c3a97076d1ddfbff55a77166f5cd16af89f16259ee7",
+      "git_blob_sha": "8fef5e7ef52346601460fed4d22cb37e8784af86",
+      "bytes": 67243,
+      "commit": "699b8c6aa190cf7430a36bdcf7f5b1ea2e928063",
+      "downloaded": true,
+      "license_note": "TI Limited License: use restricted to TI Devices; see original file header"
+    }
+  ],
+  "online_resources": [
+    {
+      "name": "C2000Ware",
+      "url": "https://www.ti.com/tool/C2000WARE",
+      "version": "26.02.00.00.LTS",
+      "release_date": "2026-09-30",
+      "windows_installer_size_as_listed": "327032 K",
+      "http_status": 200,
+      "downloaded": false,
+      "status_zh": "完整安装器需要官网账号及出口审批；只下载了公开源码摘录"
+    },
+    {
+      "name": "C2000Ware MotorControl SDK",
+      "url": "https://www.ti.com/tool/C2000WARE-MOTORCONTROL-SDK",
+      "version": "6.00.00.00",
+      "release_date": "2026-03-31",
+      "windows_installer_size_as_listed": "572825 K",
+      "http_status": 200,
+      "downloaded": false,
+      "status_zh": "完整安装器需要官网账号及出口审批；已下载配套 PDF"
+    },
+    {
+      "name": "C2000Ware release notes",
+      "url": "https://software-dl.ti.com/C2000/c2000_apps_public_sw/c2000ware/26_02_00_00/release_notes.html",
+      "http_status": 200,
+      "downloaded": false
+    },
+    {
+      "name": "MotorWare",
+      "url": "https://www.ti.com/tool/MOTORWARE",
+      "http_status": 200,
+      "downloaded": false
+    },
+    {
+      "name": "TI Motor drivers",
+      "url": "https://www.ti.com/motor-drivers/overview.html",
+      "http_status": 200,
+      "downloaded": false
+    },
+    {
+      "name": "TI Industrial applications",
+      "url": "https://www.ti.com/en-us/applications/industrial",
+      "http_status": 200,
+      "downloaded": false
+    },
+    {
+      "name": "Precision labs series: Introduction to motor drivers",
+      "url": "https://www.ti.com/en-us/design-development/educational-resources/video/series/precision-labs/ti-precision-labs-introduction-to-motor-drivers",
+      "http_status": 200,
+      "downloaded": false,
+      "videos": [
+        {
+          "title": "Introduction to motor drivers",
+          "video_id": "6088826976001",
+          "duration_ms": 192500
+        },
+        {
+          "title": "Motor types",
+          "video_id": "6067548423001",
+          "duration_ms": 539367
+        }
+      ],
+      "status_zh": "仅保存入口与课程信息，未下载视频本体"
+    },
+    {
+      "name": "中文地区培训入口",
+      "url": "https://www.ti.com.cn/zh-cn/design-development/educational-resources/video/series/precision-labs/ti-precision-labs-introduction-to-motor-drivers",
+      "http_status": 403,
+      "downloaded": false,
+      "status_zh": "本次自动访问被拒绝，未验证中文配音或字幕"
+    },
+    {
+      "name": "TI 中文 E2E",
+      "url": "https://e2echina.ti.com/",
+      "http_status": 403,
+      "downloaded": false,
+      "status_zh": "本次自动访问被拒绝，仅保留官方入口"
+    },
+    {
+      "name": "TI 英文 E2E",
+      "url": "https://e2e.ti.com/",
+      "http_status": 403,
+      "downloaded": false,
+      "status_zh": "本次自动访问被拒绝，仅保留官方入口"
+    },
+    {
+      "name": "TI C2000 英文论坛",
+      "url": "https://e2e.ti.com/support/microcontrollers/c2000-microcontrollers-group/c2000/f/c2000-microcontrollers-forum",
+      "http_status": 403,
+      "downloaded": false,
+      "status_zh": "本次自动访问被拒绝，仅保留官方入口"
+    }
+  ],
+  "notes_zh": [
+    "SPRABQ2 是有感 FOC；SPRABQ3 才是无感 FOC。",
+    "PDF resolved_url 使用去掉临时时间戳查询参数的官方修订文件路径。",
+    "源码通过 GitHub 官方 contents API 返回的 base64 内容取得；source_url 同时提供对应 raw 原文件地址。",
+    "源码文件大小、Git blob SHA-1 及落盘 SHA-256 已核对；PDF 已检查文件头、页数和封面。",
+    "HTTP 状态是本次访问结果，不保证以后可访问；访问失败的 HTML 没有保存为资料。",
+    "第三方原件保留版权和许可；DCL 不适合作为直接移植到 ESP32 的源码。"
+  ]
+}
