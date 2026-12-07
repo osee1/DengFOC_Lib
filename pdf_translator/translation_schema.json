@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["translations"],
+  "properties": {
+    "translations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "action", "zh", "line_indices", "reason"],
+        "properties": {
+          "id": {"type": "string"},
+          "action": {"type": "string", "enum": ["translate", "keep"]},
+          "zh": {"type": "string"},
+          "line_indices": {
+            "anyOf": [
+              {"type": "null"},
+              {"type": "array", "items": {"type": "integer", "minimum": 0}}
+            ]
+          },
+          "reason": {"type": "string"}
+        }
+      }
+    }
+  }
+}
