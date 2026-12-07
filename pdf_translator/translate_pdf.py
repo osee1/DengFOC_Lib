@@ -5,10 +5,10 @@
 #
 # 试跑指定页面。--pages 使用原 PDF 页序，支持 '57,70,1723-1724'。
 # --excerpt 只输出指定页。--overwrite 覆盖同名试跑文件。
-# python $pdfScript $pdfSource '.\output\pdf\YTM32B1HB0x_试跑.pdf' --pages '1723-1724' --excerpt --model gpt-6.1-sol --reasoning low --workers 4 --overwrite
+# python $pdfScript $pdfSource '.\output\pdf\YTM32B1HB0x_试跑.pdf' --pages '1723-1724' --excerpt --model gpt-6-luna --reasoning low --workers 4 --overwrite
 #
 # 处理整本，并导入之前完成的首批 50 页译文。
-# python $pdfScript $pdfSource '.\output\pdf\YTM32B1HB0x_中文正文.pdf' --model gpt-6.1-sol --reasoning low --workers 4 --reuse '.\tmp\pdfs\ytm_zh_batch01'
+# python $pdfScript $pdfSource '.\output\pdf\YTM32B1HB0x_中文正文.pdf' --model gpt-6-luna --reasoning low --workers 4 --reuse '.\tmp\pdfs\ytm_zh_batch01'
 
 """Batch technical PDF translation using the configured Codex CLI."""
 import argparse
@@ -165,8 +165,8 @@ def main():
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--batch-size", type=int, default=24)
     parser.add_argument("--timeout", type=float, default=180)
-    parser.add_argument("--model", default="gpt-6.1-sol",
-                        help="Codex 翻译模型（默认：gpt-6.1-sol）")
+    parser.add_argument("--model", default="gpt-6-luna",
+                        help="Codex 翻译模型（默认：gpt-6-luna）")
     parser.add_argument("--reasoning", default="low")
     parser.add_argument("--cache", type=Path)
     parser.add_argument("--reuse", type=Path, help="从同一原 PDF 的人工译文目录导入")
