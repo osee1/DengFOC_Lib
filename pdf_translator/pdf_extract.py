@@ -16,6 +16,55 @@ import pymupdf
 
 _NUMBER = re.compile(r"^(\d+(?:\.\d+)*)\s+(.+)$", re.S)
 _EXCLUDED = re.compile(r"\b(register\s+definitions?|glossary)\b", re.I)
+_MEMORY_MAP = re.compile(r"\b(?:memory|register|address)\s+map\b", re.I)
+_BIT_VALUE = re.compile(r"^[01]+b\s*[-–:]\s*[A-Za-z]", re.I)
+
+
+def _register_cells(page, blocks):
+    """Split PDF text blocks that span multiple ruled register table columns."""
+    vertical = []
+    for path in page.get_drawings():
+        rect = path["rect"]
+        if rect.width < .2 and rect.height > 8:
+            vertical.append(rect)
+
+    def cell(line):
+        x0, _, x1, _ = line["bbox"]
+        baseline = line["spans"][0]["origin"][1]
+        edges = [r.x0 for r in vertical if r.y0 <= baseline <= r.y1]
+        left = max((x for x in edges if x < x0 - .5), default=None)
+        right = min((x for x in edges if x > x1 + .5), default=None)
+        return (left, right) if left is not None and right is not None else None
+
+    for block in blocks:
+        if block["reason"] != "register" or not block["candidate"]:
+            yield block
+            continue
+        lines = block["lines"]
+        cells = [cell(line) for line in lines]
+        if not any(cells):
+            yield block
+            continue
+        start = 0
+        while start < len(lines):
+            end = start + 1
+            while end < len(lines) and cells[end] == cells[start]:
+                end += 1
+            part = lines[start:end]
+            content = "\n".join("".join(s["text"] for s in line["spans"]) for line in part)
+            box = pymupdf.Rect(part[0]["bbox"])
+            for line in part[1:]:
+                box |= pymupdf.Rect(line["bbox"])
+            bounds = cells[start]
+            words = re.findall(r"[A-Za-z][a-z]+", content)
+            candidate = bool(bounds and bounds[1] - bounds[0] >= 45 and (
+                len(words) >= 2 or content.strip() in {"Field", "Function", "Register", "Access", "Offset", "Width"}
+                or _BIT_VALUE.match(content.strip())))
+            yield {**block, "id": -(block["id"] * 10000 + start + 1), "bbox": list(box),
+                   "text": content, "lines": part, "candidate": candidate,
+                   "reason": "register-cell" if candidate else "table-data",
+                   "cell_right": bounds[1] if bounds else None}
+            start = end
 
 
 def _family(name: str) -> str:
@@ -60,12 +109,12 @@ def _classify_block(block: dict, height: float, body_family: str,
         return False, "empty"
     if (block["bbox"][1] < 45 or block["bbox"][1] > height - 42) and max_size < 13:
         return False, "header/footer"
-    if exclusion:
+    if exclusion == "glossary":
         return False, exclusion
     if heading:
         return True, "heading"
     if re.match(r"^Table\s+[\dA-Z]", text, re.I):
-        return False, "table"
+        return (True, "caption") if exclusion == "register" else (False, "table")
     if re.match(r"^Figure\s+[\dA-Z]", text, re.I):
         return True, "caption"
     # Equations can be split across multiple text blocks. Preserve their objects.
@@ -80,6 +129,10 @@ def _classify_block(block: dict, height: float, body_family: str,
     # are safe to exclude, while mixed normal-font prose stays for model review.
     if count and prose_chars == 0 and max_size <= 16:
         return False, "figure-font"
+    if exclusion == "register":
+        if re.match(r"^(?:Bits|Reset)\s*\n\d", text):
+            return False, "register-diagram"
+        return True, "register"
     line_texts = [_normalise("".join(s["text"] for s in line["spans"])) for line in lines]
     short = sum(len(t) < 24 for t in line_texts)
     numeric = sum(bool(re.fullmatch(r"[\d\s,.xXa-fA-FhH/-]+", t)) for t in line_texts)
@@ -124,6 +177,7 @@ def extract_pages(source: Path, page_numbers: list[int] | None = None) -> dict:
         body_family = fonts.most_common(1)[0][0] if fonts else ""
         exclusion_prefix = None
         exclusion_reason = None
+        in_register_map = False
         pages = []
         for index in range(max(selected, default=0)):
             page = doc[index]
@@ -143,6 +197,7 @@ def extract_pages(source: Path, page_numbers: list[int] | None = None) -> dict:
                 heading = None if block["bbox"][1] < 45 else _section_heading(block, title_map)
                 if heading:
                     number, title = heading
+                    in_register_map = bool(_MEMORY_MAP.search(title))
                     if exclusion_prefix and not _in_scope(number, exclusion_prefix):
                         exclusion_prefix = exclusion_reason = None
                     if _EXCLUDED.search(title):
@@ -150,8 +205,12 @@ def extract_pages(source: Path, page_numbers: list[int] | None = None) -> dict:
                         exclusion_reason = "glossary" if "glossary" in title.lower() else "register"
                 candidate, reason = _classify_block(block, page.rect.height, body_family,
                                                     exclusion_reason, heading)
+                if in_register_map and reason != "header/footer":
+                    candidate, reason = False, "memory-map"
                 block.update(candidate=candidate, reason=reason)
             if index + 1 in selected:
+                if any(b["reason"] == "register" for b in blocks):
+                    blocks = list(_register_cells(page, blocks))
                 pages.append({"page": index + 1, "width": page.rect.width,
                               "height": page.rect.height, "blocks": blocks})
         return {"page_count": count, "pages": pages, "source_sha256": digest.hexdigest()}

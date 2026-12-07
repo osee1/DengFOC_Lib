@@ -158,14 +158,18 @@ def _plan(page: fitz.Page, record: dict, decision: dict,
     for span in spans:
         counts[round(float(span["size"]), 4)] += len(span["text"])
     original_size = counts.most_common(1)[0][0]
-    caption = first.startswith("Figure ")
+    caption = first.startswith(("Figure ", "Table "))
     bold = heading or caption or first.startswith("Chapter ") or original_size > 20
     face = fonts[bold]
     unsupported = sorted({c for c in text if not c.isspace() and not face.has_glyph(ord(c))})
     if unsupported:
         return None, "font lacks characters: " + "".join(unsupported)
-    redacts = [fitz.Rect(line["bbox"]) for line in chosen]
-    box = _union(redacts)
+    table_cell = block.get("cell_right") is not None
+    source_boxes = [fitz.Rect(line["bbox"]) for line in chosen]
+    box = _union(source_boxes)
+    # Adjacent table lines can share the outer edge of their font boxes.
+    # Redact through the glyph interior and keep the full layout height.
+    redacts = [rect + (0, 1, 0, -1) for rect in source_boxes] if table_cell else source_boxes
     # Other source lines, including a preserved heading number, form hard
     # boundaries. Even a failed neighbouring translation remains safe.
     others = [fitz.Rect(line["bbox"]) for b in record["blocks"]
@@ -173,6 +177,8 @@ def _plan(page: fitz.Page, record: dict, decision: dict,
               if not (b["id"] == block["id"] and i in indices)]
     if any(_overlap(r, other, .02) for r in redacts for other in others):
         return None, "source redaction would intersect unselected text"
+    if table_cell:
+        others = [rect + (0, 1, 0, -1) if rect.height > 2 else rect for rect in others]
     if any(_overlap(box, rect) for rect in protected):
         return None, "source text intersects a protected image or graphic"
     if any(_overlap(box, rect) for rect in reserved):
@@ -180,6 +186,8 @@ def _plan(page: fitz.Page, record: dict, decision: dict,
     content_right = max((b["bbox"][2] for b in record["blocks"]
                          if 40 < b["bbox"][1] < page.rect.height - 40), default=box.x1)
     right = min(page.rect.width - max(10.0, box.x0 if box.x0 < 65 else 20.0), content_right)
+    if block.get("cell_right") is not None:
+        right = min(right, block["cell_right"] - 1.0)
     for obstacle in others + protected + reserved:
         if min(box.y1, obstacle.y1) - max(box.y0, obstacle.y0) > .15 and obstacle.x0 >= box.x1 - .15:
             right = min(right, obstacle.x0 - .5)
@@ -302,7 +310,13 @@ def render_pdf(source: Path, output: Path, extracted: dict,
                     report["unresolved"].append({"page": number, "id": decision["id"], "reason": reason})
                 else:
                     plans.append(plan)
-                    reserved.append(plan["rect"])
+                    source_block = next(b for b in record["blocks"] if b["id"] == decision["id"])
+                    rect = plan["rect"]
+                    if source_block.get("cell_right") is not None:
+                        # Table font boxes may overlap by less than a point at
+                        # adjacent baselines. Reserve their glyph interiors.
+                        rect = rect + (0, 1, 0, -1)
+                    reserved.append(rect)
                     if plan["size"] < plan["original_size"] - .01:
                         report["font_reductions"].append({"page": number, "id": decision["id"],
                                                           "from": plan["original_size"], "to": plan["size"]})

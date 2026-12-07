@@ -19,6 +19,7 @@ import hashlib
 import json
 from pathlib import Path
 import sqlite3
+import sys
 from tempfile import TemporaryDirectory
 from time import monotonic
 
@@ -65,6 +66,7 @@ def run(args):
     for path in (source, output):
         if cache == path or (cache.exists() and path.exists() and cache.samefile(path)):
             raise ValueError("缓存路径必须与输入及输出不同")
+    print("正在扫描 PDF…", flush=True)
     extracted = extract_pages(source, args.pages)
     pending, targets, decisions = {}, defaultdict(list), []
     namespace = (extracted["source_sha256"], args.model, args.reasoning,
@@ -110,23 +112,43 @@ def run(args):
         work = list(batches(pending.values(), args.batch_size))
         print(f"待翻译或分类 {len(pending)} 个不同文字块，共 {len(work)} 批", flush=True)
         if work:
+            total = len(targets)
+            completed = total - len(pending)
+            interactive = sys.stdout.isatty()
+
+            def show_progress():
+                filled = completed * 24 // total
+                bar = "#" * filled + "-" * (24 - filled)
+                percent = completed * 100 // total
+                print(f"翻译 [{bar}] {percent:3d}%  {completed}/{total} 个文字块",
+                      end="\r" if interactive else "\n", flush=True)
+
             with TemporaryDirectory(prefix="pdf-codex-") as directory:
                 backend = CodexBackend(model=args.model, reasoning=args.reasoning,
                                        timeout=args.timeout, workdir=Path(directory))
                 with ThreadPoolExecutor(max_workers=args.workers) as pool:
                     futures = [pool.submit(backend.translate_batch, batch) for batch in work]
                     try:
-                        for index, future in enumerate(as_completed(futures), 1):
-                            for result in future.result():
+                        show_progress()
+                        for future in as_completed(futures):
+                            results = future.result()
+                            for result in results:
                                 key = keys[result.pop("id")]
                                 db.execute("INSERT OR REPLACE INTO translations VALUES (?, ?)",
                                            (key, json.dumps(result, ensure_ascii=False)))
                                 add_decisions(key, result)
                             db.commit()
-                            print(f"已完成 {index}/{len(work)} 批", flush=True)
+                            completed += len(results)
+                            show_progress()
                     finally:
+                        if interactive:
+                            print(flush=True)
                         for future in futures:
                             future.cancel()
+        elif targets:
+            print(f"翻译 [{'#' * 24}] 100%  {len(targets)}/{len(targets)} 个文字块（缓存）",
+                  flush=True)
+    print("正在排版并检查输出 PDF…", flush=True)
     report = render_pdf(source, output, extracted, decisions, page_numbers=args.pages,
                         extract_only=args.excerpt, overwrite=args.overwrite)
     print(json.dumps(report, ensure_ascii=False, indent=2))
