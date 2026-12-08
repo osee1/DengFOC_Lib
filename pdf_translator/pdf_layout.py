@@ -90,7 +90,41 @@ def _font_paths(regular: str | None, bold: str | None) -> dict[bool, str]:
 
 def _link_key(link: dict) -> tuple:
     """Ignore internal object IDs, which can change after redaction/save."""
+    link = _explicit_link(link)
     return tuple(sorted((k, str(v)) for k, v in link.items() if k not in {"xref", "id"}))
+
+
+def _explicit_link(link: dict) -> dict:
+    if link.get("kind") == fitz.LINK_NAMED and link.get("page", -1) >= 0 and "to" in link:
+        return {**{k: v for k, v in link.items() if k != "nameddest"}, "kind": fitz.LINK_GOTO}
+    return link
+
+
+def _select_excerpt(doc: fitz.Document, numbers: list[int]) -> None:
+    mapping = {number: index for index, number in enumerate(numbers)}
+    outline = []
+    ancestors = []
+    for level, title, number, dest in doc.get_toc(simple=False):
+        ancestors = ancestors[:level - 1]
+        included = number in mapping
+        if included:
+            target = {"kind": fitz.LINK_GOTO, "page": mapping[number],
+                      "to": dest.get("to", fitz.Point(0, 0)), "zoom": dest.get("zoom", 0)}
+            outline.append([sum(ancestors) + 1, title, mapping[number] + 1, target])
+        ancestors.append(included)
+    for number in numbers:
+        page = doc[number - 1]
+        for link in page.get_links():
+            direct = _explicit_link(link)
+            if direct["kind"] == fitz.LINK_GOTO and direct["page"] + 1 not in mapping:
+                page.delete_link(link)
+            elif direct is not link:
+                page.update_link(direct)
+    doc.select([number - 1 for number in numbers])
+    if not outline:
+        outline = [[1, f"原 PDF 第 {number} 页", index + 1]
+                   for index, number in enumerate(numbers)]
+    doc.set_toc(outline)
 
 
 def _restore_links(page: fitz.Page, expected: list[dict]) -> None:
@@ -100,7 +134,7 @@ def _restore_links(page: fitz.Page, expected: list[dict]) -> None:
         if current[key]:
             current[key] -= 1
         else:
-            page.insert_link({k: v for k, v in link.items() if k not in {"xref", "id"}})
+            page.insert_link({k: v for k, v in _explicit_link(link).items() if k not in {"xref", "id"}})
 
 
 def _graphics(page: fitz.Page) -> list[fitz.Rect]:
@@ -142,6 +176,8 @@ def _plan(page: fitz.Page, record: dict, decision: dict,
     text = decision.get("zh", "")
     if not isinstance(text, str) or not text.strip():
         return None, "translation is empty"
+    text = text.replace("∗", "*")
+    text = re.sub(r"(?m)^([ \t]*[•*−-])[ \t]*\n[ \t]*(?=\S)", r"\1 ", text)
     first = "".join(s["text"] for s in chosen[0]["spans"]).strip()
     heading = bool(re.fullmatch(r"\d+(?:\.\d+)+", first)) and len(chosen) > 1
     if heading:
@@ -326,7 +362,7 @@ def render_pdf(source: Path, output: Path, extracted: dict,
         # No redactions occur until every requested block has been planned.
         if extract_only:
             output_pages = sorted(selected)
-            doc.select([n - 1 for n in output_pages])
+            _select_excerpt(doc, output_pages)
             mapping = {number: i for i, number in enumerate(output_pages)}
         else:
             mapping = {number: number - 1 for number in selected}

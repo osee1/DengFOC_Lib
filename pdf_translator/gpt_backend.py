@@ -252,27 +252,39 @@ def _decode_output(stdout: str) -> dict[str, Any]:
     return value
 
 
+class InvalidLineRanges(BackendError):
+    def __init__(self, rows, invalid):
+        self.rows = rows
+        self.invalid = invalid
+        super().__init__("Codex 返回的连续行范围无效，条目及合法行数：" +
+                         ", ".join(f"{key} ({count} 行)" for key, count in invalid.items()))
+
+
 def _validate_result(value: dict[str, Any], items: list[dict[str, Any]]) -> list[dict[str, Any]]:
     rows = value.get("translations")
     if not isinstance(rows, list):
         raise BackendError("Codex 翻译结果缺少条目列表。")
     source = {item["id"]: item for item in items}
     found: dict[str, dict[str, Any]] = {}
+    invalid = {}
+    seen = set()
     for row in rows:
         if not isinstance(row, dict) or set(row) != _RESULT_KEYS:
             raise BackendError("Codex 翻译条目字段不符合约定。")
         key = row["id"]
-        if not isinstance(key, str) or key not in source or key in found:
+        if not isinstance(key, str) or key not in source or key in seen:
             raise BackendError("Codex 翻译结果包含未知或重复条目。")
+        seen.add(key)
         if row["action"] not in ("translate", "keep") or not isinstance(row["zh"], str) or not isinstance(row["reason"], str):
             raise BackendError("Codex 翻译条目类型不符合约定。")
         indices = row["line_indices"]
         if indices is not None:
             if (not isinstance(indices, list) or not indices
                     or any(type(i) is not int for i in indices)
-                    or indices != list(range(indices[0], indices[-1] + 1))
-                    or indices[0] < 0 or indices[-1] >= len(source[key]["lines"])):
-                raise BackendError("Codex 翻译结果包含无效的连续行范围。")
+                    or indices[0] < 0 or indices[-1] >= len(source[key]["lines"])
+                    or any(right != left + 1 for left, right in zip(indices, indices[1:]))):
+                invalid[key] = len(source[key]["lines"])
+                continue
         if row["action"] == "keep":
             if row["zh"] or indices is not None or not row["reason"].strip():
                 raise BackendError("Codex 保留条目必须说明原因且不得替换文字。")
@@ -283,8 +295,10 @@ def _validate_result(value: dict[str, Any], items: list[dict[str, Any]]) -> list
             if Counter(_MARKER.findall(original)) != Counter(_MARKER.findall(row["zh"])):
                 raise BackendError("Codex 译文改变了受保护的占位符。")
         found[key] = row
-    if set(found) != set(source):
+    if seen != set(source):
         raise BackendError("Codex 翻译结果遗漏了输入条目。")
+    if invalid:
+        raise InvalidLineRanges(list(found.values()), invalid)
     return [found[item["id"]] for item in items]
 
 
@@ -352,15 +366,28 @@ translate 的 reason 可为空字符串；不输出 Markdown 代码围栏、解�
         if not self.workdir.is_dir():
             raise BackendError("Codex 独立工作目录不存在。", retryable=False)
         command = self._command()
-        prompt = self._prompt(items, context)
+        pending = items
+        accepted = {}
+        correction = ""
         for attempt in range(self.retries + 1):
             try:
+                prompt = self._prompt(pending, context) + correction
                 returncode, stdout, stderr = _run_process(command, prompt, self.workdir, self.timeout)
                 if returncode != 0:
                     raise _safe_failure(stderr + "\n" + stdout, returncode)
-                return _validate_result(_decode_output(stdout), items)
+                accepted.update((row["id"], row) for row in _validate_result(_decode_output(stdout), pending))
+                return [accepted[item["id"]] for item in items]
+            except InvalidLineRanges as exc:
+                accepted.update((row["id"], row) for row in exc.rows)
+                pending = [item for item in pending if item["id"] in exc.invalid]
+                if attempt == self.retries:
+                    raise InvalidLineRanges(list(accepted.values()), exc.invalid) from None
+                correction = ("\n上次的行号无效。以下是各条目的原文行数：" +
+                              json.dumps(exc.invalid) +
+                              "。整块翻译用 null。局部翻译必须从 0 开始计数，索引连续且小于该条目的行数。")
             except BackendError as exc:
                 if not exc.retryable or attempt == self.retries:
+                    exc.partial_rows = list(accepted.values())
                     raise
                 time.sleep(min(2 ** attempt, 4))
         raise AssertionError("Unreachable retry state")

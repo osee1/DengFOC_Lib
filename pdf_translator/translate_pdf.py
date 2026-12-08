@@ -23,7 +23,7 @@ import sys
 from tempfile import TemporaryDirectory
 from time import monotonic
 
-from gpt_backend import CodexBackend
+from gpt_backend import BackendError, CodexBackend, InvalidLineRanges
 from pdf_extract import extract_pages
 from pdf_layout import render_pdf
 
@@ -69,8 +69,10 @@ def run(args):
     print("正在扫描 PDF…", flush=True)
     extracted = extract_pages(source, args.pages)
     pending, targets, decisions = {}, defaultdict(list), []
+    # Translation rules are unchanged. Keep the original cache namespace
+    # across retry-only changes, independent of source-file line endings.
     namespace = (extracted["source_sha256"], args.model, args.reasoning,
-                 hashlib.sha256(Path(__file__).with_name("gpt_backend.py").read_bytes()).hexdigest())
+                 "e55823cf9984422ad73d15212c82334405de644dfd864fb7efae56f759c61e7e")
     for page in extracted["pages"]:
         for block in page["blocks"]:
             if not block["candidate"]:
@@ -128,10 +130,18 @@ def run(args):
                                        timeout=args.timeout, workdir=Path(directory))
                 with ThreadPoolExecutor(max_workers=args.workers) as pool:
                     futures = [pool.submit(backend.translate_batch, batch) for batch in work]
+                    failures = []
                     try:
                         show_progress()
                         for future in as_completed(futures):
-                            results = future.result()
+                            try:
+                                results = future.result()
+                            except BackendError as exc:
+                                results = exc.rows if isinstance(exc, InvalidLineRanges) else getattr(exc, "partial_rows", [])
+                                failed_pages = sorted({page for item_id in getattr(exc, "invalid", {})
+                                                       for page, _ in targets[keys[item_id]]})
+                                location = f"（原 PDF 页码 {failed_pages}）" if failed_pages else ""
+                                failures.append(f"{exc}{location}")
                             for result in results:
                                 key = keys[result.pop("id")]
                                 db.execute("INSERT OR REPLACE INTO translations VALUES (?, ?)",
@@ -145,6 +155,8 @@ def run(args):
                             print(flush=True)
                         for future in futures:
                             future.cancel()
+                    if failures:
+                        raise RuntimeError("\n".join(failures) + "\n已保存通过校验的译文，可用原命令续跑。")
         elif targets:
             print(f"翻译 [{'#' * 24}] 100%  {len(targets)}/{len(targets)} 个文字块（缓存）",
                   flush=True)
