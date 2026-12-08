@@ -94,13 +94,17 @@ def _link_key(link: dict) -> tuple:
     return tuple(sorted((k, str(v)) for k, v in link.items() if k not in {"xref", "id"}))
 
 
-def _explicit_link(link: dict) -> dict:
+def _explicit_link(link: dict, doc: fitz.Document | None = None) -> dict:
     if link.get("kind") == fitz.LINK_NAMED and link.get("page", -1) >= 0 and "to" in link:
-        return {**{k: v for k, v in link.items() if k != "nameddest"}, "kind": fitz.LINK_GOTO}
+        direct = {k: v for k, v in link.items() if k != "nameddest"}
+        direct["kind"] = fitz.LINK_GOTO
+        if doc is not None:
+            direct["to"] = fitz.Point(link["to"]) * doc[link["page"]].transformation_matrix
+        return direct
     return link
 
 
-def _select_excerpt(doc: fitz.Document, numbers: list[int]) -> None:
+def _excerpt_outline(doc: fitz.Document, numbers: list[int]) -> list:
     mapping = {number: index for index, number in enumerate(numbers)}
     outline = []
     ancestors = []
@@ -108,22 +112,27 @@ def _select_excerpt(doc: fitz.Document, numbers: list[int]) -> None:
         ancestors = ancestors[:level - 1]
         included = number in mapping
         if included:
+            direct = _explicit_link(dest, doc)
             target = {"kind": fitz.LINK_GOTO, "page": mapping[number],
-                      "to": dest.get("to", fitz.Point(0, 0)), "zoom": dest.get("zoom", 0)}
+                      "to": direct.get("to", fitz.Point(0, 0)), "zoom": direct.get("zoom", 0)}
             outline.append([sum(ancestors) + 1, title, mapping[number] + 1, target])
         ancestors.append(included)
+    return outline or [[1, f"原 PDF 第 {number} 页", index + 1]
+                       for index, number in enumerate(numbers)]
+
+
+def _select_excerpt(doc: fitz.Document, numbers: list[int]) -> None:
+    outline = _excerpt_outline(doc, numbers)
+    selected = set(numbers)
     for number in numbers:
         page = doc[number - 1]
         for link in page.get_links():
-            direct = _explicit_link(link)
-            if direct["kind"] == fitz.LINK_GOTO and direct["page"] + 1 not in mapping:
+            direct = _explicit_link(link, doc)
+            if direct["kind"] == fitz.LINK_GOTO and direct["page"] + 1 not in selected:
                 page.delete_link(link)
             elif direct is not link:
                 page.update_link(direct)
     doc.select([number - 1 for number in numbers])
-    if not outline:
-        outline = [[1, f"原 PDF 第 {number} 页", index + 1]
-                   for index, number in enumerate(numbers)]
     doc.set_toc(outline)
 
 
@@ -137,7 +146,7 @@ def _restore_links(page: fitz.Page, expected: list[dict]) -> None:
             page.insert_link({k: v for k, v in _explicit_link(link).items() if k not in {"xref", "id"}})
 
 
-def _graphics(page: fitz.Page) -> list[fitz.Rect]:
+def _graphics(page: fitz.Page, *, allow_background=False) -> list[fitz.Rect]:
     """Protect images and vector drawing bounds, including table boundaries."""
     rects = [fitz.Rect(item["bbox"]) for item in page.get_image_info()]
     for path in page.get_drawings():
@@ -145,6 +154,8 @@ def _graphics(page: fitz.Page) -> list[fitz.Rect]:
         # A white background is not a diagram. Stroke-only thin rules must
         # remain protected, although their mathematical bounding box is empty.
         fill, stroke = path.get("fill"), path.get("color")
+        if allow_background and stroke is None and fill and min(fill) >= .8 and max(fill) - min(fill) < .01:
+            continue
         if stroke is None and fill and min(fill) > .98:
             continue
         if rect.is_infinite:
@@ -197,6 +208,11 @@ def _plan(page: fitz.Page, record: dict, decision: dict,
     caption = first.startswith(("Figure ", "Table "))
     bold = heading or caption or first.startswith("Chapter ") or original_size > 20
     face = fonts[bold]
+    # AUTOSAR uses these delimiters for requirement prose. Use supported
+    # brackets if the selected font cannot render the original delimiters.
+    for delimiter, fallback in (("⌈", "［"), ("⌋", "］")):
+        if not face.has_glyph(ord(delimiter)):
+            text = text.replace(delimiter, fallback)
     unsupported = sorted({c for c in text if not c.isspace() and not face.has_glyph(ord(c))})
     if unsupported:
         return None, "font lacks characters: " + "".join(unsupported)
@@ -338,10 +354,17 @@ def render_pdf(source: Path, output: Path, extracted: dict,
                     report["unresolved"].append({"page": number, "id": decision["id"], "reason": "rotated page requires a dedicated layout"})
                 continue
             protected, reserved = _graphics(page), []
+            configuration_graphics = None
             for region in record.get("protected_regions", []):
                 protected.append(fitz.Rect(region.get("bbox", region) if isinstance(region, dict) else region))
             for decision in jobs:
-                plan, reason = _plan(page, record, decision, fonts, float(min_fontsize), protected, reserved)
+                source_block = next((b for b in record["blocks"] if b["id"] == decision["id"]), {})
+                obstacles = protected
+                if source_block.get("reason") == "configuration-cell":
+                    if configuration_graphics is None:
+                        configuration_graphics = _graphics(page, allow_background=True)
+                    obstacles = configuration_graphics
+                plan, reason = _plan(page, record, decision, fonts, float(min_fontsize), obstacles, reserved)
                 if plan is None:
                     report["unresolved"].append({"page": number, "id": decision["id"], "reason": reason})
                 else:

@@ -339,6 +339,7 @@ class CodexBackend:
 翻译章节正文、章标题（包括 Chapter N）、小节标题、图外图题、项目列表和注意事项。专业、准确、完整、简洁，禁止总结或删减。
 翻译寄存器定义章节的标题、访问及复位规则、寄存器和位域功能说明、枚举值的文字解释，以及标为 register-cell 的表头和说明。register-cell 已按列拆开，按原语义翻译，不合并相邻条目。逐行保留枚举的原始数值前缀，如 0b、1b、00b。保留寄存器与位域标识符。
 普通表格、寄存器位图、纯标识符或数值项、独立公式、图内标签、页眉页脚、整个 Glossary/术语表原样保留，action=keep、zh=""、line_indices=null，并用 reason 说明原因。标为 caption 的寄存器表题应翻译。
+标为 configuration-definition 或 configuration-cell 的 AUTOSAR 配置定义、表头及说明须翻译整块。保留 [ECUC_...] 编号、EcucParamConfContainerDef 等类型名、参数和容器标识符及数值。
 保留技术标识符、寄存器名、位域名、代码、地址、全部数值、条件、编号与引用。勿擅自更正原文技术疑点。公式不改写。
 __KEEP_000__ 等所有 __KEEP_数字__ 占位符必须逐字保留，不翻译、不插空格、不改变数量。
 纯正文 action=translate，zh 写完整中文，line_indices=null。标题编号放在标题文字前；源文仅因 PDF 提取而换行时应合理连接。

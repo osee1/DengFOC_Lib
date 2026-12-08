@@ -18,6 +18,44 @@ _NUMBER = re.compile(r"^(\d+(?:\.\d+)*)\s+(.+)$", re.S)
 _EXCLUDED = re.compile(r"\b(register\s+definitions?|glossary)\b", re.I)
 _MEMORY_MAP = re.compile(r"\b(?:memory|register|address)\s+map\b", re.I)
 _BIT_VALUE = re.compile(r"^[01]+b\s*[-–:]\s*[A-Za-z]", re.I)
+_ECUC = re.compile(r"^\[ECUC_\w+\]\s+Definition of\b")
+_ECUC_LABELS = {"Container Name", "Parent Container", "Upstream mapping defined",
+                "Description", "Multiplicity", "Pre-Compile only", "Configuration Parameters",
+                "No Included Parameters", "Included Containers", "Default Value",
+                "Value Configuration Class", "Type", "Range", "Scope / Dependency"}
+
+
+def _configuration_cells(page, blocks):
+    cells = [pymupdf.Rect(rect) for table in page.find_tables().tables for rect in table.cells if rect]
+    for block in blocks:
+        if _ECUC.match(block["text"]):
+            yield {**block, "candidate": True, "reason": "configuration-definition"}
+            continue
+        groups = []
+        for line in block["lines"]:
+            box = pymupdf.Rect(line["bbox"])
+            center = (box.tl + box.br) / 2
+            cell = next((rect for rect in cells if center in rect and box.x1 <= rect.x1 + 1), None)
+            if not groups or groups[-1][0] != cell:
+                groups.append((cell, []))
+            groups[-1][1].append(line)
+        if not any(cell is not None for cell, _ in groups):
+            if block["text"].strip() in _ECUC_LABELS:
+                yield {**block, "candidate": True, "reason": "configuration-cell"}
+            else:
+                yield block
+            continue
+        for index, (cell, lines) in enumerate(groups):
+            box = pymupdf.Rect(lines[0]["bbox"])
+            for line in lines[1:]:
+                box |= pymupdf.Rect(line["bbox"])
+            content = "\n".join("".join(s["text"] for s in line["spans"]) for line in lines)
+            candidate = cell is not None and (content.strip() in _ECUC_LABELS or
+                                              len(re.findall(r"\b[A-Za-z][a-z]+\b", content)) >= 2)
+            yield {**block, "id": -(block["id"] * 10000 + index + 1), "bbox": list(box),
+                   "text": content, "lines": lines, "candidate": candidate,
+                   "reason": "configuration-cell" if candidate else "table-data",
+                   "cell_right": cell.x1 if cell is not None else None}
 
 
 def _register_cells(page, blocks):
@@ -80,7 +118,7 @@ def _section_heading(block: dict, title_map: dict[str, str]) -> tuple[str, str] 
     """Use visible text and typography, never a bookmark destination's y value."""
     text = _normalise(block["text"])
     spans = [s for line in block["lines"] for s in line["spans"] if s["text"].strip()]
-    if not spans or max(s["size"] for s in spans) < 13:
+    if not spans:
         return None
     chapter = re.fullmatch(r"Chapter\s+(\d+)", text, re.I)
     if chapter:
@@ -209,6 +247,8 @@ def extract_pages(source: Path, page_numbers: list[int] | None = None) -> dict:
                     candidate, reason = False, "memory-map"
                 block.update(candidate=candidate, reason=reason)
             if index + 1 in selected:
+                if any(_ECUC.match(b["text"]) for b in blocks):
+                    blocks = list(_configuration_cells(page, blocks))
                 if any(b["reason"] == "register" for b in blocks):
                     blocks = list(_register_cells(page, blocks))
                 pages.append({"page": index + 1, "width": page.rect.width,
